@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants import USERNAME_MAX_LENGTH
+from app.constants import USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH
 from app.core.exceptions import UserNotFoundError
 from app.core.messages import USER_NOT_FOUND
 from app.crud import users
@@ -35,7 +35,9 @@ def ping_users():
     },
 )
 async def get_user_profile(
-    username: Annotated[str, Path(min_length=1, max_length=USERNAME_MAX_LENGTH)],
+    username: Annotated[
+        str, Path(min_length=USERNAME_MIN_LENGTH, max_length=USERNAME_MAX_LENGTH)
+    ],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     user = await users.get_user_by_username(db, username)

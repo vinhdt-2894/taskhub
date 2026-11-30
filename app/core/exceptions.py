@@ -1,6 +1,6 @@
 from http import HTTPStatus
 
-from app.core.messages import PROJECT_NOT_FOUND, USER_NOT_FOUND
+from app.core.messages import PROJECT_NOT_FOUND, TASK_CREATOR_UNAVAILABLE, USER_NOT_FOUND
 
 
 class AppError(Exception):
@@ -23,3 +23,8 @@ class UserNotFoundError(AppError):
 class InvalidTaskReferenceError(AppError):
     def __init__(self, detail: str) -> None:
         super().__init__(HTTPStatus.UNPROCESSABLE_ENTITY, detail)
+
+
+class TaskCreatorUnavailableError(AppError):
+    def __init__(self) -> None:
+        super().__init__(HTTPStatus.SERVICE_UNAVAILABLE, TASK_CREATOR_UNAVAILABLE)

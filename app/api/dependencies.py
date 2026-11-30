@@ -3,7 +3,8 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ProjectNotFoundError
+from app.core.config import settings
+from app.core.exceptions import ProjectNotFoundError, TaskCreatorUnavailableError
 from app.crud import projects
 from app.db.session import get_db
 from app.models.project import Project
@@ -25,3 +26,10 @@ async def get_project_with_tasks(
     if project is None:
         raise ProjectNotFoundError()
     return project
+
+
+def get_current_user_id() -> int:
+    # TODO: Resolve the current user from the authenticated request context
+    if settings.dev_task_creator_id is None:
+        raise TaskCreatorUnavailableError()
+    return settings.dev_task_creator_id

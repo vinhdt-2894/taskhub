@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import selectinload
 
 from app.models.project import Project
 from app.models.task import Task
@@ -21,7 +21,7 @@ async def get_project_with_tasks(db: AsyncSession, project_id: int) -> Project |
     statement = (
         select(Project)
         .where(Project.id == project_id)
-        .options(joinedload(Project.tasks).joinedload(Task.labels))
+        .options(selectinload(Project.tasks).selectinload(Task.labels))
     )
     result = await db.scalars(statement)
-    return result.unique().one_or_none()
+    return result.one_or_none()

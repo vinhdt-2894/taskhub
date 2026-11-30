@@ -1,5 +1,6 @@
 PROJECT_NOT_FOUND = "Project not found"
 USER_NOT_FOUND = "User not found"
-TASK_CREATOR_NOT_FOUND = "Task creator does not exist"
+TASK_CREATOR_UNAVAILABLE = "Development task creator must be configured with an existing user ID"
 TASK_ASSIGNEE_NOT_FOUND = "Task assignee does not exist"
 TASK_LABELS_OUTSIDE_PROJECT = "All labels must exist in this project"
+TASK_DUE_DATE_IN_PAST = "Due date cannot be in the past"

@@ -1,23 +1,33 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import Field, PositiveInt
+from pydantic import ConfigDict, Field, PositiveInt, field_validator
 
-from app.constants import TASK_TITLE_MAX_LENGTH
+from app.constants import TASK_TITLE_MAX_LENGTH, TASK_TITLE_MIN_LENGTH
+from app.core.messages import TASK_DUE_DATE_IN_PAST
 from app.enums import TaskPriority, TaskStatus
 from app.schemas.base import BaseSchema
 from app.schemas.label import LabelResponse
 
 
 class TaskCreate(BaseSchema):
-    title: Annotated[str, Field(min_length=1, max_length=TASK_TITLE_MAX_LENGTH)]
+    model_config = ConfigDict(extra="forbid")
+
+    title: Annotated[
+        str, Field(min_length=TASK_TITLE_MIN_LENGTH, max_length=TASK_TITLE_MAX_LENGTH)
+    ]
     description: str | None = None
-    status: TaskStatus = TaskStatus.TODO
     priority: TaskPriority = TaskPriority.MEDIUM
     due_date: date | None = None
-    created_by: PositiveInt
     assignee_id: PositiveInt | None = None
     label_ids: list[PositiveInt] = Field(default_factory=list)
+
+    @field_validator("due_date")
+    @classmethod
+    def validate_due_date(cls, value: date | None) -> date | None:
+        if value is not None and value < date.today():
+            raise ValueError(TASK_DUE_DATE_IN_PAST)
+        return value
 
 
 class TaskResponse(BaseSchema):
