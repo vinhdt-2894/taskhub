@@ -1,12 +1,8 @@
-from collections.abc import Awaitable, Callable
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request, Response
+from fastapi import APIRouter, Depends, Path, Response
 from fastapi.concurrency import run_in_threadpool
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from fastapi.routing import APIRoute
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,31 +22,10 @@ from app.schemas.user import (
 )
 
 
-class RegistrationRoute(APIRoute):
-    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
-        route_handler = super().get_route_handler()
-
-        async def handle(request: Request) -> Response:
-            try:
-                return await route_handler(request)
-            except RequestValidationError as exc:
-                # Missing-field errors can include the entire credential payload.
-                detail = [
-                    {"type": error["type"], "loc": error["loc"], "msg": error["msg"]}
-                    for error in exc.errors()
-                ]
-                return JSONResponse(
-                    status_code=HTTPStatus.UNPROCESSABLE_ENTITY, content={"detail": detail}
-                )
-
-        return handle
-
-
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
 )
-registration_router = APIRouter(route_class=RegistrationRoute)
 
 
 @router.get("/ping", summary="Check users API availability")
@@ -61,7 +36,7 @@ def ping_users():
     }
 
 
-@registration_router.post(
+@router.post(
     "/register",
     summary="Register a user",
     response_model=UserRegisterResponse,
@@ -126,6 +101,3 @@ async def get_user_profile(
     if user is None:
         raise UserNotFoundError()
     return user
-
-
-router.include_router(registration_router)

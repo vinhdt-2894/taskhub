@@ -15,7 +15,7 @@ async def create_user(
     db: AsyncSession, *, username: str, email: str, full_name: str, hashed_password: str
 ) -> User:
     user = User(
-        username=username, email=email, full_name=full_name, hashed_password=hashed_password
+        username=username, email=email.lower(), full_name=full_name, hashed_password=hashed_password
     )
     db.add(user)
     try:
@@ -24,7 +24,7 @@ async def create_user(
         await db.rollback()
         if isinstance(exc.orig, UniqueViolation) and exc.orig.diag.constraint_name in {
             "users_username_key",
-            "users_email_key",
+            "uq_users_email_lower",
         }:
             raise UserAlreadyExistsError() from exc
         raise

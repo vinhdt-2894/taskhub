@@ -1,11 +1,11 @@
 from http import HTTPStatus
 
 from app.core.messages import (
-    ACCESS_TOKEN_UNAVAILABLE,
+    INVALID_ACCESS_TOKEN,
     PROJECT_NOT_FOUND,
     USERNAME_OR_EMAIL_EXISTS,
-    TASK_CREATOR_UNAVAILABLE,
     USER_NOT_FOUND,
+    WORKSPACE_WRITE_FORBIDDEN,
 )
 
 
@@ -24,6 +24,11 @@ class ProjectNotFoundError(AppError):
         super().__init__(HTTPStatus.NOT_FOUND, PROJECT_NOT_FOUND)
 
 
+class WorkspaceWriteForbiddenError(AppError):
+    def __init__(self) -> None:
+        super().__init__(HTTPStatus.FORBIDDEN, WORKSPACE_WRITE_FORBIDDEN)
+
+
 class UserNotFoundError(AppError):
     def __init__(self) -> None:
         super().__init__(HTTPStatus.NOT_FOUND, USER_NOT_FOUND)
@@ -34,18 +39,8 @@ class InvalidTaskReferenceError(AppError):
         super().__init__(HTTPStatus.UNPROCESSABLE_ENTITY, detail)
 
 
-class TaskCreatorUnavailableError(AppError):
-    def __init__(self) -> None:
-        super().__init__(HTTPStatus.SERVICE_UNAVAILABLE, TASK_CREATOR_UNAVAILABLE)
-
-
-class AccessTokenUnavailableError(AppError):
-    def __init__(self) -> None:
-        super().__init__(HTTPStatus.SERVICE_UNAVAILABLE, ACCESS_TOKEN_UNAVAILABLE)
-
-
 class AuthenticationError(AppError):
-    def __init__(self, detail: str) -> None:
+    def __init__(self, detail: str = INVALID_ACCESS_TOKEN) -> None:
         super().__init__(HTTPStatus.UNAUTHORIZED, detail, {"WWW-Authenticate": "Bearer"})
 
 

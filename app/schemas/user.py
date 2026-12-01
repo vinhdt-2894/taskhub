@@ -12,6 +12,7 @@ from app.constants import (
     USERNAME_MAX_LENGTH,
     USERNAME_MIN_LENGTH,
 )
+from app.core.messages import INVALID_PASSWORD_ENCODING, INVALID_PASSWORD_LENGTH
 from app.schemas.base import BaseSchema
 
 
@@ -49,6 +50,18 @@ class UserRegister(BaseSchema):
     @classmethod
     def preserve_password_whitespace(cls, value: object) -> object:
         return SecretStr(value) if isinstance(value, str) else value
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: SecretStr) -> SecretStr:
+        password = value.get_secret_value()
+        try:
+            length_bytes = len(password.encode("utf-8"))
+        except UnicodeEncodeError as exc:
+            raise ValueError(INVALID_PASSWORD_ENCODING) from exc
+        if len(password) < PASSWORD_MIN_LENGTH or length_bytes > PASSWORD_MAX_BYTES:
+            raise ValueError(INVALID_PASSWORD_LENGTH)
+        return value
 
 
 class UserRegisterResponse(UserProfileResponse):

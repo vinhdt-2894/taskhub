@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum as SqlEnum, String, func, true
+from sqlalchemy import DateTime, Enum as SqlEnum, Index, String, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.constants import (
@@ -18,7 +18,7 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(USERNAME_MAX_LENGTH), unique=True)
-    email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), unique=True)
+    email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH))
     full_name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
     hashed_password: Mapped[str] = mapped_column(String(PASSWORD_HASH_MAX_LENGTH))
     role: Mapped[UserRole] = mapped_column(
@@ -35,3 +35,5 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    __table_args__ = (Index("uq_users_email_lower", func.lower(email), unique=True),)

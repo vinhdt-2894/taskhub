@@ -1,6 +1,6 @@
 from http import HTTPStatus
 
-from app.core.messages import ACCESS_TOKEN_UNAVAILABLE, PROJECT_NOT_FOUND
+from app.core.messages import PROJECT_NOT_FOUND
 from app.schemas.error import ErrorResponse
 
 
@@ -12,9 +12,5 @@ AUTHENTICATION_RESPONSES = {
     HTTPStatus.UNAUTHORIZED: {
         "model": ErrorResponse,
         "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}},
-    },
-    HTTPStatus.SERVICE_UNAVAILABLE: {
-        "model": ErrorResponse,
-        "description": ACCESS_TOKEN_UNAVAILABLE,
     },
 }

@@ -4,7 +4,7 @@ from pydantic import Field, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Settings(BaseSettings):
+class DatabaseSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
@@ -13,9 +13,8 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(validation_alias="DATABASE_URL", min_length=1)
-    jwt_secret_key: SecretStr | None = Field(default=None, min_length=32)
+
+
+class Settings(DatabaseSettings):
+    jwt_secret_key: SecretStr = Field(validation_alias="JWT_SECRET_KEY", min_length=32)
     access_token_expire_minutes: PositiveInt = 30
-    dev_task_creator_id: PositiveInt | None = None
-
-
-settings = Settings()

@@ -4,12 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_current_user_id, get_project_detail
-from app.api.responses import PROJECT_NOT_FOUND_RESPONSE
-from app.core.messages import TASK_CREATOR_UNAVAILABLE
+from app.api.dependencies import get_current_user, get_project_detail
+from app.api.responses import AUTHENTICATION_RESPONSES, PROJECT_NOT_FOUND_RESPONSE
+from app.core.messages import WORKSPACE_WRITE_FORBIDDEN
 from app.crud import tasks
 from app.db.session import get_db
 from app.models.project import Project
+from app.models.user import User
 from app.schemas.error import ErrorResponse
 from app.schemas.task import TaskCreate, TaskResponse
 
@@ -42,22 +43,20 @@ async def list_project_tasks(
     status_code=HTTPStatus.CREATED,
     responses={
         **PROJECT_NOT_FOUND_RESPONSE,
+        **AUTHENTICATION_RESPONSES,
+        HTTPStatus.FORBIDDEN: {"model": ErrorResponse, "description": WORKSPACE_WRITE_FORBIDDEN},
         HTTPStatus.UNPROCESSABLE_ENTITY: {
             "description": "Invalid request body, assignee, or project label",
-        },
-        HTTPStatus.SERVICE_UNAVAILABLE: {
-            "model": ErrorResponse,
-            "description": TASK_CREATOR_UNAVAILABLE,
         },
     },
 )
 async def create_project_task(
+    project_id: int,
     data: TaskCreate,
-    project: Annotated[Project, Depends(get_project_detail)],
-    current_user_id: Annotated[int, Depends(get_current_user_id)],
+    current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
-    return await tasks.create_task(db, project.id, data, created_by=current_user_id)
+    return await tasks.create_task(db, project_id, data, created_by=current_user.id)
 
 
 router.include_router(project_router)
