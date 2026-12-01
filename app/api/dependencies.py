@@ -1,13 +1,17 @@
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
-from app.core.exceptions import ProjectNotFoundError, TaskCreatorUnavailableError
+from app.core.exceptions import AuthenticationError, ProjectNotFoundError
+from app.core.security import decode_access_token
 from app.crud import projects
 from app.db.session import get_db
 from app.models.project import Project
+from app.models.user import User
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/users/login", auto_error=False)
 
 
 async def get_project_detail(
@@ -28,8 +32,13 @@ async def get_project_with_tasks(
     return project
 
 
-def get_current_user_id() -> int:
-    # TODO: Resolve the current user from the authenticated request context
-    if settings.dev_task_creator_id is None:
-        raise TaskCreatorUnavailableError()
-    return settings.dev_task_creator_id
+async def get_current_user(
+    token: Annotated[str | None, Depends(oauth2_scheme)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    if not token:
+        raise AuthenticationError()
+    user = await db.get(User, decode_access_token(token))
+    if user is None or not user.is_active:
+        raise AuthenticationError()
+    return user
